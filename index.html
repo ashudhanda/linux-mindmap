@@ -557,7 +557,10 @@ function fitView(){
 }
 function zoomBy(f,cx,cy){
   const r=svg.getBoundingClientRect();
-  const mx=cx==null?r.width/2:cx-r.left, my=cy==null?r.height/2:cy-r.top;
+  // The +/- buttons zoom around the middle of the map area actually
+  // visible — with the details panel open that ends at the panel's left
+  // edge, not the middle of the screen.
+  const mx=cx==null?mapWidth()/2:cx-r.left, my=cy==null?r.height/2:cy-r.top;
   const k2=Math.max(.12,Math.min(3,view.k*f));
   view.x=mx-(mx-view.x)*(k2/view.k);
   view.y=my-(my-view.y)*(k2/view.k);
