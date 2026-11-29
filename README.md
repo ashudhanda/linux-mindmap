@@ -20,7 +20,7 @@ An animated, monochrome (Vercel-style black & white) interactive mind map of the
 
 ## Keyboard, deep links & search
 
-- **Keyboard:** Tab to any box and press Enter/Space to expand it or open its details, just like clicking. Screen readers hear whether a box is expanded or collapsed. Esc closes the details panel and returns focus to the box that opened it — even if you opened another module's details while it was already open.
+- **Keyboard:** Tab to any box and press Enter/Space to expand it or open its details, just like clicking. Press I on a focused module to open its details panel (the ⓘ dot is mouse-only). Screen readers hear whether a box is expanded or collapsed. Esc closes the details panel and returns focus to the box that opened it — even if you opened another module's details while it was already open.
 - **Deep links:** link straight to a module, e.g. `https://ashudhanda.github.io/linux-mindmap/#m7` opens module M7 on load — and changing the hash while the page is already open works too. An unknown id (e.g. `#m99`) says so in a toast instead of silently doing nothing. A phase/topic target also moves keyboard focus onto the box, so Enter/Space can expand it right away.
 - **Search (Enter):** matches topic names, phase taglines, module summaries, essential commands, hands-on labs, expected outcomes, interview Q&A, and subtopic key points. Enter jumps to the first match and moves keyboard focus onto it, so Enter/Space can expand it right away. Pressing Enter again in the search box steps to the next match (the toast counts, e.g. Match 2 of 5); a new query starts over at the first match. Esc in the search box clears the query (with an empty query, Esc closes the details panel instead).
 
