@@ -363,6 +363,8 @@ function makeNode(n){
   // Screen readers need the expand/collapse state: nodes are rebuilt on
   // every render, so this always reflects the current state.
   if(n.children.length)g.setAttribute('aria-expanded',String(n.expanded));
+  // Expose the I shortcut to assistive tech on the one node type that has it.
+  if(n.type==='module')g.setAttribute('aria-keyshortcuts','i');
   const W=SIZE[n.type][0],H=SIZE[n.type][1];
   // Three rows share one small box, so stack them with room: the old
   // subtitle (y=15) and expand cue (y=H/2-9) printed on top of each
@@ -663,6 +665,16 @@ gNodes.addEventListener('click',e=>{
 
 /* Keyboard activation for focused boxes: same action as clicking. */
 gNodes.addEventListener('keydown',e=>{
+  // I on a focused module opens its details panel: the (i) dot is
+  // mouse-only, so keyboard users otherwise had no way to reach the
+  // module's commands, lab and interview Q&A.
+  if(e.key==='i'||e.key==='I'){
+    const gel=e.target.closest('.node');
+    if(!gel)return;
+    const n=idMap.get(gel.dataset.id);
+    if(n&&n.type==='module')openModulePanel(n);
+    return;
+  }
   if(e.key!=='Enter'&&e.key!==' '&&e.key!=='Spacebar')return;
   const gel=e.target.closest('.node');
   if(!gel)return;
