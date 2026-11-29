@@ -627,6 +627,10 @@ stage.addEventListener('pointermove',e=>{
 function endPan(){panning=false;dragging=false;pid=null;stage.classList.remove('panning');}
 stage.addEventListener('pointerup',endPan);
 stage.addEventListener('pointercancel',endPan);
+// If the browser takes pointer capture away mid-drag (e.g. a system
+// gesture), the pointerup never arrives: end the pan here too, or the
+// next mouse move would drag the map with no button held.
+stage.addEventListener('lostpointercapture',endPan);
 stage.addEventListener('wheel',e=>{
   e.preventDefault();
   // Firefox reports wheel deltas in lines (deltaMode 1) or pages (2),
