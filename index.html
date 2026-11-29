@@ -606,6 +606,9 @@ let panning=false,dragging=false,sx=0,sy=0,vx=0,vy=0,pid=null;
 stage.addEventListener('pointerdown',e=>{
   // No guard for the panel/header here: neither is inside #stage, so a
   // pointerdown on the stage can never come from them.
+  // A right-click drag is not a pan: without this the map slides while
+  // the user is reaching for the context menu.
+  if(e.button!==0)return;
   panning=true;dragging=false;sx=e.clientX;sy=e.clientY;vx=view.x;vy=view.y;pid=e.pointerId;
 });
 stage.addEventListener('pointermove',e=>{
