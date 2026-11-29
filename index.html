@@ -574,9 +574,13 @@ function ensureKidsVisible(n){
     x0=Math.min(x0,k.x-W/2);x1=Math.max(x1,k.x+W/2);y0=Math.min(y0,k.y);y1=Math.max(y1,k.y);});
   const s0=nodeScreen({x:x0,y:y0}),s1=nodeScreen({x:x1,y:y1});
   const r=svg.getBoundingClientRect(),m=120;
-  if(s0.x>m&&s1.x<r.width-m&&s0.y>m&&s1.y<r.height-m)return;
+  // Centre on the area left of the open details panel, like centerOn and
+  // fitView do — the full viewport width used to slide the children
+  // underneath the panel.
+  const w=mapWidth();
+  if(s0.x>m&&s1.x<w-m&&s0.y>m&&s1.y<r.height-m)return;
   const cx=(x0+x1)/2,cy=(y0+y1)/2;
-  view.x=r.width/2-cx*view.k;view.y=r.height/2-cy*view.k;
+  view.x=w/2-cx*view.k;view.y=r.height/2-cy*view.k;
   userMoved=true;applyView();
 }
 
