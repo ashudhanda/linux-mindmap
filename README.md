@@ -16,6 +16,7 @@ An animated, monochrome (Vercel-style black & white) interactive mind map of the
 - **Box counter** — the bottom-right pill counts how many boxes are currently shown (rendered nodes; panning them off-screen does not change the count). Per-module progress tracking is not implemented.
 - **Panels stay out of the way** — centring a search or deep-link target and Fit both use the area left of the open details panel, so the target is never hidden behind it. On a narrow screen, where the panel covers almost the whole viewport, Fit and centring frame the full map instead, so it is laid out sensibly once the panel closes.
 - **Theme** — the browser chrome colour (theme-color) follows the light/dark theme.
+- **Theme & zoom controls** — the header toggles light/dark, zooms with +/−, and Fit frames the whole visible map
 - **Deep links** (`#m7`), light-on-dark monochrome design with full motion
 
 ## Keyboard, deep links & search
