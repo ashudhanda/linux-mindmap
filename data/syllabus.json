@@ -789,9 +789,9 @@
                 {
                   "name": "The distinction",
                   "points": [
-                    "su switches to another user and needs THAT user's password",
-                    "sudo runs a single command as another user with YOUR password plus sudoers permission",
-                    "sudo logs every invocation — su sessions are far less auditable"
+                    "Two ways to run as another user: su needs THAT user's password; sudo uses YOUR password plus sudoers permission",
+                    "sudo logs every invocation; su sessions are far less auditable",
+                    "M17 covers the full model: sudo -i, sudo -l, and editing sudoers safely with visudo"
                   ]
                 },
                 {
