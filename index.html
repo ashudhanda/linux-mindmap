@@ -887,6 +887,9 @@ fetch('data/syllabus.json')
   })
   .catch(err=>{
     document.getElementById('visCount').textContent='!';
+    // No boxes exist to click when the data never loaded: the hint
+    // ("Click the LINUX MASTERY box") would point at an empty stage.
+    document.getElementById('hint').style.display='none';
     toast('Could not load data/syllabus.json');
     console.error(err);
   });
