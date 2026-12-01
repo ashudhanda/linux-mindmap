@@ -1571,7 +1571,7 @@
                   "name": "Diagnosing the discrepancy",
                   "points": [
                     "lsof | grep deleted reveals open-but-deleted files eating space",
-                    "Restarting the holding process (or truncating via : > file) frees it",
+                    "Restarting the holding process (or truncating it via : > /proc/<pid>/fd/<n>) frees it",
                     "Also check df -i — exhausted inodes block new files despite free gigabytes"
                   ]
                 }
