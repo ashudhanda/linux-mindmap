@@ -852,7 +852,7 @@ function openFromHash(){
     const mods=[...idMap.keys()].filter(k=>/^m\d+$/.test(k))
       .sort((a,b)=>parseInt(a.slice(1),10)-parseInt(b.slice(1),10));
     const range=mods.length?' — try #'+mods[0]+' … #'+mods[mods.length-1]:'';
-    toast('No module "'+id+'"'+range);return;
+    toast('No box "'+id+'"'+range);return;
   }
   let p=n.parent;
   while(p){p.expanded=true;p=p.parent;}
