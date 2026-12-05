@@ -853,6 +853,10 @@ setTheme(savedTheme);
 
 /* ---------------- deep links: #m7 opens that module on load ---------------- */
 function openFromHash(){
+  // A hashchange fired before the syllabus loads (e.g. a link clicked
+  // while the fetch is still in flight) must not toast a false "No box":
+  // the boot call below runs this again once the data is in.
+  if(!tree)return;
   const id=(location.hash||'').replace(/^#/,'').toLowerCase();
   if(!id)return;
   const n=idMap.get(id);
