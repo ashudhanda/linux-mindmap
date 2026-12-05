@@ -242,7 +242,7 @@ header>*{pointer-events:auto}
   <div class="hspace"></div>
   <div class="search-box">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-    <input id="search" type="text" placeholder="Search… (Enter)" autocomplete="off" spellcheck="false" aria-label="Search topics and commands">
+    <input id="search" type="text" placeholder="Search… (Enter)" autocomplete="off" spellcheck="false" aria-label="Search topics and commands (press / to focus)">
   </div>
   <button class="hbtn" id="themeBtn" title="Light / dark theme" aria-label="Toggle light / dark theme">☀</button>
   <button class="hbtn" id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
@@ -745,6 +745,18 @@ function openModulePanel(n){
   openPanel('Module · interview proof',n.name,
     html||'<div class="plain">No extra details for this module yet.</div>');
 }
+
+/* Press / anywhere to jump to the search box: it lives in the header,
+   and keyboard users otherwise Tab through every header control to reach
+   it. Typing / inside the box itself still searches for it (e.g.
+   "/etc/passwd"), and modifier combos are left alone. */
+document.addEventListener('keydown',e=>{
+  if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey)return;
+  const t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+  e.preventDefault();
+  document.getElementById('search').focus();
+});
 
 /* ---------------- search ---------------- */
 /* Names alone missed the README's promise: search also covers module
