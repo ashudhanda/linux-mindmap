@@ -568,9 +568,10 @@ function zoomBy(f,cx,cy){
   view.y=my-(my-view.y)*(k2/view.k);
   view.k=k2;userMoved=true;applyView();
 }
+// Callers only need the point: the viewport size used to ride along
+// here, but nothing ever read it.
 function nodeScreen(n){
-  const r=svg.getBoundingClientRect();
-  return {x:n.x*view.k+view.x,y:n.y*view.k+view.y,w:r.width,h:r.height};
+  return {x:n.x*view.k+view.x,y:n.y*view.k+view.y};
 }
 function ensureKidsVisible(n){
   if(!n.kids.length)return;
