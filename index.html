@@ -245,7 +245,7 @@ header>*{pointer-events:auto}
   <div class="hspace"></div>
   <div class="search-box">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-    <input id="search" type="text" placeholder="Search… (Enter)" autocomplete="off" spellcheck="false" aria-label="Search topics and commands (press / to focus)">
+    <input id="search" type="search" enterkeyhint="search" placeholder="Search… (Enter)" autocomplete="off" spellcheck="false" aria-label="Search topics and commands (press / to focus)">
   </div>
   <button class="hbtn" id="themeBtn" title="Switch to light theme" aria-label="Switch to light theme">☀</button>
   <button class="hbtn" id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
@@ -837,6 +837,13 @@ document.getElementById('search').addEventListener('keydown',e=>{
   // interview Q&A, so it looked no different from a plain topic match.
   if(found.type==='sub')openSubPanel(found);
   else if(found.type==='module')openModulePanel(found);
+});
+
+/* A native search-field clear (the × some browsers show, or selecting all
+   and deleting) must reset the match cycle like Esc does: otherwise the
+   next search for the same term resumes mid-cycle instead of at match 1. */
+document.getElementById('search').addEventListener('input',e=>{
+  if(!e.target.value){lastQuery='';matchIdx=0;}
 });
 
 /* ---------------- theme toggle ---------------- */
