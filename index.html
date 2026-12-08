@@ -247,7 +247,7 @@ header>*{pointer-events:auto}
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a1a1aa" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
     <input id="search" type="text" placeholder="Search… (Enter)" autocomplete="off" spellcheck="false" aria-label="Search topics and commands (press / to focus)">
   </div>
-  <button class="hbtn" id="themeBtn" title="Light / dark theme" aria-label="Toggle light / dark theme">☀</button>
+  <button class="hbtn" id="themeBtn" title="Switch to light theme" aria-label="Switch to light theme">☀</button>
   <button class="hbtn" id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
   <button class="hbtn" id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
   <button class="hbtn wide" id="fitBtn" title="Fit to screen" aria-label="Fit to screen">⤢ Fit</button>
@@ -847,6 +847,12 @@ function setTheme(t){
   // The icon alone does not say which theme is active: expose it so
   // screen readers announce the current state.
   themeBtn.setAttribute('aria-pressed',String(t==='light'));
+  // The icon alone (☀ in dark mode) does not say what the button does:
+  // name the theme it will switch to, so the tooltip and screen readers
+  // announce the target instead of a vague "light / dark".
+  const target=t==='light'?'dark':'light';
+  themeBtn.setAttribute('title','Switch to '+target+' theme');
+  themeBtn.setAttribute('aria-label','Switch to '+target+' theme');
   // The browser chrome (mobile address bar) uses theme-color: keep it in
   // step with the theme instead of staying black on a light page.
   const meta=document.querySelector('meta[name="theme-color"]');
