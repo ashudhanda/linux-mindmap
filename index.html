@@ -271,7 +271,7 @@ header>*{pointer-events:auto}
   <div class="panel-body" id="pBody"></div>
 </aside>
 
-<div id="hint"><span aria-hidden="true">⚡</span> Click the <b>LINUX MASTERY</b> box &nbsp;·&nbsp; <span aria-hidden="true">🖱️</span> drag to pan &nbsp;·&nbsp; scroll to zoom</div>
+<div id="hint"><span aria-hidden="true">⚡</span> Click the <b>LINUX MASTERY</b> box &nbsp;·&nbsp; <span aria-hidden="true">🖱️</span> drag to pan &nbsp;·&nbsp; <span id="zoomHint">scroll to zoom</span></div>
 <div id="counter"><b id="visCount">0</b> boxes shown</div>
 <div id="toast" role="status"></div>
 
@@ -866,6 +866,15 @@ themeBtn.addEventListener('click',()=>{
 let savedTheme='dark';
 try{savedTheme=localStorage.getItem('lm-theme')||'dark';}catch(e){}
 setTheme(savedTheme);
+
+/* Touch screens pinch instead of scrolling to zoom, and the hint is the
+   one place that tells the user how to zoom — say so on coarse pointers.
+   (The hint is hidden below 640px, so this is for tablets and other
+   touch screens wide enough to show it.) */
+if(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches){
+  const zh=document.getElementById('zoomHint');
+  if(zh)zh.textContent='pinch to zoom';
+}
 
 
 /* ---------------- deep links: #m7 opens that module on load ---------------- */
