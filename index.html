@@ -915,8 +915,16 @@ fetch('data/syllabus.json')
   .then(data=>{
     tree=build(data);
     render(true);
-    requestAnimationFrame(()=>setTimeout(()=>{fitView();openFromHash();},60));
-    setTimeout(()=>toast('Click the LINUX MASTERY box ⚡'),1400);
+    requestAnimationFrame(()=>setTimeout(()=>{
+      fitView();openFromHash();
+      // The nudge only makes sense while the root is still collapsed and
+      // no panel is open: a deep link (or a fast click on the root) has
+      // already oriented the user by the time this fires.
+      setTimeout(()=>{
+        if(!tree.expanded&&!panel.classList.contains('open'))
+          toast('Click the LINUX MASTERY box ⚡');
+      },1400);
+    },60));
   })
   .catch(err=>{
     document.getElementById('visCount').textContent='!';
