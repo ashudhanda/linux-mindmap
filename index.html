@@ -101,7 +101,10 @@ header>*{pointer-events:auto}
 
 /* tree nodes */
 .node{cursor:pointer}
-.node .box{transition:all .25s ease}
+.node .box{transition:all .25s ease;transform-box:fill-box;transform-origin:center}
+/* SVG's default transform-origin is the centre of the whole viewport, so
+   the nodePop scale below used to drift each box toward the canvas centre
+   as it popped in — fill-box scales it about its own centre instead. */
 .node:hover .box{stroke:#fff;stroke-width:2}
 /* Keyboard focus must be visible: boxes are tabbable (role=button), but
    nothing showed which one had focus. The box outline is the indicator,
