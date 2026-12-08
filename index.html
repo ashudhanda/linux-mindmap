@@ -818,7 +818,10 @@ document.getElementById('search').addEventListener('keydown',e=>{
   let p=found.parent;
   while(p){p.expanded=true;p=p.parent;}
   render(false);
-  centerOn(found,found.type==='sub');
+  // A module match is about to open its details panel, so centre it in
+  // the area left of the panel — a sub match already did this, a module
+  // match used to centre on the full width and slide under the panel.
+  centerOn(found,found.type==='sub'||found.type==='module');
   const el=gNodes.querySelector('[data-id="'+found.id+'"]');
   if(el){
     el.classList.add('pulse');
@@ -829,7 +832,11 @@ document.getElementById('search').addEventListener('keydown',e=>{
     setTimeout(()=>el.classList.remove('pulse'),2400);
   }
   if(all.length>1)toast('Match '+(matchIdx+1)+' of '+all.length);
+  // A match with details opens its panel, like a deep link does: a module
+  // match used to land on the box without showing its commands, lab and
+  // interview Q&A, so it looked no different from a plain topic match.
   if(found.type==='sub')openSubPanel(found);
+  else if(found.type==='module')openModulePanel(found);
 });
 
 /* ---------------- theme toggle ---------------- */
