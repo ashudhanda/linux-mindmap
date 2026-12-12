@@ -868,6 +868,9 @@ document.getElementById('search').addEventListener('keydown',e=>{
     return;
   }
   if(e.key!=='Enter')return;
+  // Holding Enter auto-repeats: each repeat would step to the next
+  // match, racing through the cycle faster than anyone can follow.
+  if(e.repeat)return;
   const q=e.target.value.trim().toLowerCase();
   if(!q)return;
   // Collect every match in breadth-first order (shallowest first), so the
