@@ -442,7 +442,10 @@ function render(animateLinks){
       g.style.transition='none';setT(g,pr.x,pr.y);
     }else{
       g.classList.add('enter');
-      g.style.animationDelay=Math.min(n.depth*110+i*22,1100)+'ms';
+      // The pop-in animation is on the .box rect, not the <g>: a delay
+      // set on the group (which has no animation of its own, root
+      // breathing aside) never staggered anything.
+      g.querySelector('.box').style.animationDelay=Math.min(n.depth*110+i*22,1100)+'ms';
     }
     gNodes.appendChild(g);
     g.dataset.x=n.x;g.dataset.y=n.y;
