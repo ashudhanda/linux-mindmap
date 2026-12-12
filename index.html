@@ -228,7 +228,10 @@ header>*{pointer-events:auto}
   #hint{display:none}
 }
 @media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  /* Delays too, not just durations: the pop-in stagger (up to 1.1s,
+     fill-mode both) and the hint/counter entrances (.8s/1s) would
+     otherwise leave boxes and pills invisible for that long. */
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important;transition-delay:0ms!important}
 }
 </style>
 </head>
