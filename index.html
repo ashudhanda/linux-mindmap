@@ -607,15 +607,53 @@ function centerOn(n,reservePanel){
 
 /* pan (drag threshold: only capture the pointer once it is a real drag, so clicks on nodes still fire) */
 let panning=false,dragging=false,sx=0,sy=0,vx=0,vy=0,pid=null;
+/* Pinch zoom: the hint and README have always promised it on touch
+   screens, but only the single-pointer pan below existed — a second
+   finger just overwrote the pan baseline and the map jumped. Track
+   every active pointer; two of them pinch-zoom around their midpoint,
+   anchored so the world point under the starting midpoint stays under
+   the moving one (the same anchoring zoomBy does for the wheel). */
+const pointers=new Map();
+let pinch=null;
+function pinchState(){
+  const [a,b]=[...pointers.values()];
+  const r=svg.getBoundingClientRect();
+  return {dist:Math.hypot(a.x-b.x,a.y-b.y),
+          mx:(a.x+b.x)/2-r.left,my:(a.y+b.y)/2-r.top};
+}
 stage.addEventListener('pointerdown',e=>{
   // No guard for the panel/header here: neither is inside #stage, so a
   // pointerdown on the stage can never come from them.
   // A right-click drag is not a pan: without this the map slides while
   // the user is reaching for the context menu.
   if(e.button!==0)return;
+  // A third finger takes no part: tracking it would swap it into the
+  // pinch pair when one of the first two lifts, and the map would jump.
+  if(pointers.size>=2&&!pointers.has(e.pointerId))return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){
+    const s=pinchState();
+    pinch={dist:s.dist,mx:s.mx,my:s.my,k:view.k,x:view.x,y:view.y};
+    panning=false;dragging=true;
+    stage.classList.add('panning');
+    // Capture both fingers on the stage so the pinch cannot end in a
+    // click on whichever box a finger lifts from.
+    pointers.forEach((_,id)=>{try{stage.setPointerCapture(id);}catch(err){}});
+    return;
+  }
   panning=true;dragging=false;sx=e.clientX;sy=e.clientY;vx=view.x;vy=view.y;pid=e.pointerId;
 });
 stage.addEventListener('pointermove',e=>{
+  if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pointers.size>=2){
+    const s=pinchState();
+    if(!s.dist||!pinch.dist)return;
+    const k2=Math.max(.12,Math.min(3,pinch.k*s.dist/pinch.dist));
+    view.x=s.mx-(pinch.mx-pinch.x)*(k2/pinch.k);
+    view.y=s.my-(pinch.my-pinch.y)*(k2/pinch.k);
+    view.k=k2;userMoved=true;applyView();
+    return;
+  }
   if(!panning)return;
   const dx=e.clientX-sx,dy=e.clientY-sy;
   if(!dragging&&Math.hypot(dx,dy)>6){
@@ -628,13 +666,34 @@ stage.addEventListener('pointermove',e=>{
     userMoved=true;applyView();
   }
 });
-function endPan(){panning=false;dragging=false;pid=null;stage.classList.remove('panning');}
+function endPan(e){
+  if(e&&e.pointerId!=null)pointers.delete(e.pointerId);
+  if(pinch){
+    if(pointers.size>=2)return;
+    pinch=null;
+    if(pointers.size===1){
+      // One finger stays down: hand back to panning from where that
+      // finger is now, or the map would jump to the stale baseline.
+      const [id,p]=[...pointers.entries()][0];
+      panning=true;dragging=true;pid=id;
+      sx=p.x;sy=p.y;vx=view.x;vy=view.y;
+      return;
+    }
+  }
+  panning=false;dragging=false;pid=null;stage.classList.remove('panning');
+}
 stage.addEventListener('pointerup',endPan);
 stage.addEventListener('pointercancel',endPan);
 // If the browser takes pointer capture away mid-drag (e.g. a system
 // gesture), the pointerup never arrives: end the pan here too, or the
-// next mouse move would drag the map with no button held.
-stage.addEventListener('lostpointercapture',endPan);
+// next mouse move would drag the map with no button held. But capture
+// is also released after every normal pointerup — that one must not
+// end the pan a remaining pinch finger just handed back to, so only
+// act while the pointer is still tracked.
+stage.addEventListener('lostpointercapture',e=>{
+  if(e.pointerId!=null&&!pointers.has(e.pointerId))return;
+  endPan(e);
+});
 stage.addEventListener('wheel',e=>{
   e.preventDefault();
   // Firefox reports wheel deltas in lines (deltaMode 1) or pages (2),
