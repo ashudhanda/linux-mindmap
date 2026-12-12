@@ -741,6 +741,10 @@ gNodes.addEventListener('click',e=>{
 
 /* Keyboard activation for focused boxes: same action as clicking. */
 gNodes.addEventListener('keydown',e=>{
+  // Holding Enter/Space auto-repeats keydown: without this the box
+  // toggles expand/collapse for as long as the key is held, landing
+  // wherever the repeat count happens to stop.
+  if(e.repeat)return;
   // I on a focused module opens its details panel: the (i) dot is
   // mouse-only, so keyboard users otherwise had no way to reach the
   // module's commands, lab and interview Q&A.
