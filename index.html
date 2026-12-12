@@ -365,7 +365,11 @@ function makeNode(n){
   // Enter/Space handled below by reusing the click handler.
   g.setAttribute('role','button');
   g.setAttribute('tabindex','0');
-  g.setAttribute('aria-label',n.name);
+  // Include the subtitle sighted users read under the name (phase
+  // tagline, module summary, "3 subtopics", "5 key points") — the name
+  // alone left screen readers without it. The root's subtitle is a
+  // click prompt, not a description, so it stays out.
+  g.setAttribute('aria-label',n.sub&&n.type!=='root'?n.name+', '+n.sub:n.name);
   // Screen readers need the expand/collapse state: nodes are rebuilt on
   // every render, so this always reflects the current state.
   if(n.children.length)g.setAttribute('aria-expanded',String(n.expanded));
