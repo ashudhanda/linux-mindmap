@@ -865,6 +865,9 @@ function matches(n,q){
    word can hit a dozen boxes, and only the first used to be reachable. */
 let lastQuery='', matchIdx=0;
 document.getElementById('search').addEventListener('keydown',e=>{
+  // Enter/Escape during IME composition confirm or cancel the candidate
+  // being composed; they must not run the search or clear the query.
+  if(e.isComposing||e.keyCode===229)return;
   if(e.key==='Escape'){
     // Standard search-field behaviour: Esc clears the query. With a
     // non-empty query the panel stays put (stopPropagation keeps the
