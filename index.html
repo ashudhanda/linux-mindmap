@@ -712,7 +712,9 @@ stage.addEventListener('wheel',e=>{
   // not pixels: three lines per notch would otherwise zoom ~0.5%
   // instead of ~20%, making scroll-zoom feel dead. Normalise to
   // pixels (40px/line is the usual convention; a page is the viewport).
-  let d=e.deltaY;
+  // Shift-wheel and horizontal wheels report deltaX with deltaY 0 in
+  // some browsers: fall back to it or scroll-zoom feels dead there.
+  let d=e.deltaY||e.deltaX||0;
   if(e.deltaMode===1)d*=40;
   else if(e.deltaMode===2)d*=svg.getBoundingClientRect().height;
   zoomBy(Math.pow(1.0016,-d),e.clientX,e.clientY);
