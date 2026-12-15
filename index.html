@@ -936,6 +936,10 @@ document.getElementById('search').addEventListener('input',e=>{
 /* ---------------- theme toggle ---------------- */
 const themeBtn=document.getElementById('themeBtn');
 function setTheme(t){
+  // A stored value that is neither theme (an older build, a hand-edited
+  // localStorage) would leave data-theme unmatched by either theme's CSS
+  // while the button claimed the opposite state: normalise to dark.
+  t=t==='light'?'light':'dark';
   document.documentElement.dataset.theme=t;
   themeBtn.textContent=(t==='light')?'☾':'☀';
   // The icon alone does not say which theme is active: expose it so
