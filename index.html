@@ -749,6 +749,9 @@ gNodes.addEventListener('keydown',e=>{
   // toggles expand/collapse for as long as the key is held, landing
   // wherever the repeat count happens to stop.
   if(e.repeat)return;
+  // Modifier combos are not activation: Ctrl+I / Ctrl+Enter belong to
+  // the browser or OS, and Alt+Space is the window menu on Windows.
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
   // I on a focused module opens its details panel: the (i) dot is
   // mouse-only, so keyboard users otherwise had no way to reach the
   // module's commands, lab and interview Q&A.
