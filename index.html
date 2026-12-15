@@ -780,6 +780,10 @@ function openPanel(kicker,title,html){
   // focus to — and closing would then focus a hidden button.
   if(!panel.classList.contains('open'))lastFocus=document.activeElement;
   pKicker.textContent=kicker;pTitle.textContent=title;pBody.innerHTML=html;
+  // The body keeps its scroll position across innerHTML swaps: without
+  // this, a panel scrolled down for one module opens the next module
+  // halfway down its details.
+  pBody.scrollTop=0;
   panel.classList.add('open');
   document.getElementById('panelClose').focus();
 }
