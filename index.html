@@ -366,6 +366,14 @@ function linkPath(p,c){
 
 /* ---------------- render ---------------- */
 function setT(g,x,y){g.style.transform='translate('+x+'px,'+y+'px)';}
+/* Find a rendered box by id without building a CSS selector from the
+   id: module ids come from the JSON, and one containing a quote or
+   bracket would make '[data-id="..."]' an invalid selector. */
+function nodeEl(id){
+  for(const el of gNodes.querySelectorAll('.node'))
+    if(el.dataset.id===id)return el;
+  return null;
+}
 
 function makeNode(n){
   const g=document.createElementNS(NS,'g');
@@ -472,7 +480,7 @@ function render(animateLinks){
     }else setT(g,n.x,n.y);
   });
   if(focusedId){
-    const refocused=gNodes.querySelector('[data-id="'+focusedId+'"]');
+    const refocused=nodeEl(focusedId);
     if(refocused)refocused.focus({preventScroll:true});
   }
   // "Click the LINUX MASTERY box" is stale once the root is expanded, and
@@ -811,7 +819,7 @@ function closePanel(){
   // A re-render while the panel was open replaces the node element, so a
   // stored-but-detached element is re-resolved by its id before refocusing.
   if(el&&!document.contains(el)&&el.dataset&&el.dataset.id){
-    el=gNodes.querySelector('[data-id="'+el.dataset.id+'"]');
+    el=nodeEl(el.dataset.id);
   }
   // Never refocus something inside the panel itself (e.g. its close
   // button, if it was somehow recorded as the opener): it is hidden
@@ -938,7 +946,7 @@ document.getElementById('search').addEventListener('keydown',e=>{
   // the area left of the panel — a sub match already did this, a module
   // match used to centre on the full width and slide under the panel.
   centerOn(found,found.type==='sub'||found.type==='module');
-  const el=gNodes.querySelector('[data-id="'+found.id+'"]');
+  const el=nodeEl(found.id);
   if(el){
     el.classList.add('pulse');
     // Keyboard users pressed Enter in the search box: put focus on the
@@ -1030,7 +1038,7 @@ function openFromHash(){
   if(n.children.length)n.expanded=true;
   render(false);
   centerOn(n,n.type==='module'||n.type==='sub');
-  const el=gNodes.querySelector('[data-id="'+n.id+'"]');
+  const el=nodeEl(n.id);
   if(el){el.classList.add('pulse');setTimeout(()=>el.classList.remove('pulse'),2400);}
   if(n.type==='module')openModulePanel(n);
   else if(n.type==='sub')openSubPanel(n);
