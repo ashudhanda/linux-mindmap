@@ -878,9 +878,16 @@ function matches(n,q){
     .map(f=>f.toLowerCase());
   // Multi-word queries ("permissions chmod", "scripting loops") rarely
   // appear as one exact phrase in a single field: every word must match
-  // somewhere on the box instead.
-  return q.split(/\s+/).filter(Boolean)
-    .every(word=>fields.some(f=>f.includes(word)));
+  // somewhere on the box instead. Punctuation around a word ("chmod,",
+  // "(permissions)") is not part of the word, so it is stripped from
+  // the ends (internal characters like the dot in "6.34" stay). A query
+  // of pure punctuation has no words left and matches nothing —
+  // [].every(...) would otherwise match every box.
+  const words=q.split(/\s+/)
+    .map(w=>w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,''))
+    .filter(Boolean);
+  return words.length>0
+    && words.every(word=>fields.some(f=>f.includes(word)));
 }
 /* Repeated Enter on the same query steps through the matches: a common
    word can hit a dozen boxes, and only the first used to be reachable. */
