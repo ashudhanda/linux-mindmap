@@ -313,24 +313,36 @@ function fmt(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);}
 
 /* ---------------- data → tree ---------------- */
+/* The JSON is hand-edited content: one malformed entry (a null in a
+   list, a module missing its id, topics written as a string) must not
+   take the whole map down with it. Non-object entries are skipped,
+   non-array lists read as empty, and missing ids/names fall back to
+   generated ones so every usable entry still renders. */
+function arr(v){return Array.isArray(v)?v:[];}
+function obj(v){return v&&typeof v==='object'?v:null;}
 function build(data){
   idMap.clear();
   const root={id:'root',type:'root',name:'LINUX MASTERY',sub:'Click to ignite ⚡',expanded:false,children:[]};
   idMap.set('root',root);
-  (data.phases||[]).forEach((p,pi)=>{
-    const pn={id:'p'+pi,type:'phase',name:'Phase '+(pi+1)+' · '+p.name,sub:p.tagline||'',expanded:true,parent:root,children:[]};
+  arr(data&&data.phases).forEach((pRaw,pi)=>{
+    const p=obj(pRaw);if(!p)return;
+    const pn={id:'p'+pi,type:'phase',name:'Phase '+(pi+1)+' · '+(p.name||'Untitled phase'),sub:p.tagline||'',expanded:true,parent:root,children:[]};
     idMap.set(pn.id,pn);
-    (p.modules||[]).forEach(m=>{
-      const mn={id:m.id,type:'module',name:m.id.toUpperCase()+' · '+m.name,sub:m.summary||'',
+    arr(p.modules).forEach((mRaw,mi)=>{
+      const m=obj(mRaw);if(!m)return;
+      const mid=m.id!=null&&String(m.id).trim()?String(m.id).trim():'auto-'+pi+'-'+mi;
+      const mn={id:mid,type:'module',name:mid.toUpperCase()+' · '+(m.name||'Untitled module'),sub:m.summary||'',
         expanded:false,parent:pn,children:[],data:m};
       idMap.set(mn.id,mn);
-      (m.topics||[]).forEach((t,ti)=>{
-        const tn={id:m.id+'t'+ti,type:'topic',name:t.name,sub:(t.subtopics||[]).length+' subtopics',
+      arr(m.topics).forEach((tRaw,ti)=>{
+        const t=obj(tRaw);if(!t)return;
+        const tn={id:mid+'t'+ti,type:'topic',name:t.name||'Untitled topic',sub:arr(t.subtopics).length+' subtopics',
           expanded:false,parent:mn,children:[]};
         idMap.set(tn.id,tn);
-        (t.subtopics||[]).forEach((s,si)=>{
-          const sn={id:m.id+'t'+ti+'s'+si,type:'sub',name:s.name,sub:(s.points||[]).length+' key points',
-            expanded:false,parent:tn,children:[],points:s.points||[]};
+        arr(t.subtopics).forEach((sRaw,si)=>{
+          const s=obj(sRaw);if(!s)return;
+          const sn={id:mid+'t'+ti+'s'+si,type:'sub',name:s.name||'Untitled subtopic',sub:arr(s.points).length+' key points',
+            expanded:false,parent:tn,children:[],points:arr(s.points)};
           idMap.set(sn.id,sn); tn.children.push(sn);
         });
         mn.children.push(tn);
@@ -850,7 +862,7 @@ function openSubPanel(n){
 function openModulePanel(n){
   const d=n.data||{};
   const html=(d.summary?'<div class="plain">'+esc(d.summary)+'</div>':'')
-    +((d.commands||[]).length?'<div class="psec">Essential commands</div><div class="cmds">'+d.commands.map(c=>'<code>'+esc(c)+'</code>').join('')+'</div>':'')
+    +(arr(d.commands).length?'<div class="psec">Essential commands</div><div class="cmds">'+arr(d.commands).map(c=>'<code>'+esc(c)+'</code>').join('')+'</div>':'')
     +(d.lab?'<div class="psec">Hands-on lab</div><div class="plain">'+esc(d.lab)+'</div>':'')
     +(d.lab_expected?'<div class="psec">Expected outcome</div><div class="plain">'+esc(d.lab_expected)+'</div>':'')
     +(d.interview_q?'<div class="psec">Top interview question</div><div class="qa"><b>Q. '+esc(d.interview_q)+'</b><br><br>'+fmt(d.interview_a||'')+'</div>':'');
@@ -882,7 +894,7 @@ function matches(n,q){
   const d=n.data||{};
   const fields=[n.name,n.sub||'',d.summary||'',d.lab||'',d.lab_expected||'',
     d.interview_q||'',d.interview_a||'',
-    ...(d.commands||[]).map(String),...(n.points||[]).map(String)]
+    ...arr(d.commands).map(String),...arr(n.points).map(String)]
     .map(f=>f.toLowerCase());
   // Multi-word queries ("permissions chmod", "scripting loops") rarely
   // appear as one exact phrase in a single field: every word must match
