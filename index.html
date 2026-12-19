@@ -813,7 +813,13 @@ function closePanel(){
   lastFocus=null;
 }
 document.getElementById('panelClose').addEventListener('click',closePanel);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();});
+document.addEventListener('keydown',e=>{
+  // Escape that cancels an IME candidate is not a request to close the
+  // panel: the search handler ignores composing keys, but the event
+  // still bubbles here.
+  if(e.isComposing||e.keyCode===229)return;
+  if(e.key==='Escape')closePanel();
+});
 
 function openSubPanel(n){
   // Use the full module name (e.g. "M7 · Networking"): the old
