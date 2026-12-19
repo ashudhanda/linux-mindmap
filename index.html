@@ -322,26 +322,38 @@ function arr(v){return Array.isArray(v)?v:[];}
 function obj(v){return v&&typeof v==='object'?v:null;}
 function build(data){
   idMap.clear();
+  /* Node ids key the idMap, the deep links and the render diff: a
+     duplicate module id in the JSON (easy in a hand edit) would make
+     the second module overwrite the first in the map, so its box
+     could never be deep-linked or refocused. Later duplicates get a
+     numeric suffix; topic/subtopic ids derive from the module id, so
+     they stay distinct too. */
+  const usedIds=new Set(['root']);
+  function uniqId(id){
+    if(!usedIds.has(id)){usedIds.add(id);return id;}
+    let i=2;while(usedIds.has(id+'-'+i))i++;
+    const u=id+'-'+i;usedIds.add(u);return u;
+  }
   const root={id:'root',type:'root',name:'LINUX MASTERY',sub:'Click to ignite ⚡',expanded:false,children:[]};
   idMap.set('root',root);
   arr(data&&data.phases).forEach((pRaw,pi)=>{
     const p=obj(pRaw);if(!p)return;
-    const pn={id:'p'+pi,type:'phase',name:'Phase '+(pi+1)+' · '+(p.name||'Untitled phase'),sub:p.tagline||'',expanded:true,parent:root,children:[]};
+    const pn={id:uniqId('p'+pi),type:'phase',name:'Phase '+(pi+1)+' · '+(p.name||'Untitled phase'),sub:p.tagline||'',expanded:true,parent:root,children:[]};
     idMap.set(pn.id,pn);
     arr(p.modules).forEach((mRaw,mi)=>{
       const m=obj(mRaw);if(!m)return;
-      const mid=m.id!=null&&String(m.id).trim()?String(m.id).trim():'auto-'+pi+'-'+mi;
+      const mid=uniqId(m.id!=null&&String(m.id).trim()?String(m.id).trim():'auto-'+pi+'-'+mi);
       const mn={id:mid,type:'module',name:mid.toUpperCase()+' · '+(m.name||'Untitled module'),sub:m.summary||'',
         expanded:false,parent:pn,children:[],data:m};
       idMap.set(mn.id,mn);
       arr(m.topics).forEach((tRaw,ti)=>{
         const t=obj(tRaw);if(!t)return;
-        const tn={id:mid+'t'+ti,type:'topic',name:t.name||'Untitled topic',sub:arr(t.subtopics).length+' subtopics',
+        const tn={id:uniqId(mid+'t'+ti),type:'topic',name:t.name||'Untitled topic',sub:arr(t.subtopics).length+' subtopics',
           expanded:false,parent:mn,children:[]};
         idMap.set(tn.id,tn);
         arr(t.subtopics).forEach((sRaw,si)=>{
           const s=obj(sRaw);if(!s)return;
-          const sn={id:mid+'t'+ti+'s'+si,type:'sub',name:s.name||'Untitled subtopic',sub:arr(s.points).length+' key points',
+          const sn={id:uniqId(mid+'t'+ti+'s'+si),type:'sub',name:s.name||'Untitled subtopic',sub:arr(s.points).length+' key points',
             expanded:false,parent:tn,children:[],points:arr(s.points)};
           idMap.set(sn.id,sn); tn.children.push(sn);
         });
