@@ -553,6 +553,10 @@ function mapWidth(reservePanel){
   return avail>=240?avail:r.width;
 }
 function fitView(){
+  // A resize (or Fit click) can land while the syllabus fetch is still
+  // in flight: there is no tree to fit yet, and the boot sequence fits
+  // the view itself once the data arrives.
+  if(!tree)return;
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   // Fit only boxes actually on screen: idMap still holds stale x/y for
   // collapsed descendants, which used to drag the fit off-center.
@@ -890,6 +894,9 @@ document.getElementById('search').addEventListener('keydown',e=>{
   if(e.repeat)return;
   const q=e.target.value.trim().toLowerCase();
   if(!q)return;
+  // Enter can be pressed before the syllabus fetch lands: there is
+  // nothing to search yet (walking the tree would throw on null).
+  if(!tree){toast('Still loading the syllabus…');return;}
   // Collect every match in breadth-first order (shallowest first), so the
   // first Enter still lands where it always did.
   const all=[];
