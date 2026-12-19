@@ -300,7 +300,14 @@ const LABEL_MAX={root:20,phase:26,module:26,topic:27,sub:28};
 
 let tree=null, idMap=new Map(), view={x:0,y:0,k:1}, userMoved=false;
 
-function trunc(s,n){s=String(s==null?'':s);return s.length>n?s.slice(0,n-1)+'…':s;}
+function trunc(s,n){
+  s=String(s==null?'':s);
+  // Slice by code point, not UTF-16 unit: a plain slice can cut an
+  // emoji (or other astral character) in half and leave a lone
+  // surrogate at the end of the label.
+  const chars=Array.from(s);
+  return chars.length>n?chars.slice(0,n-1).join('')+'…':s;
+}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fmt(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);}
