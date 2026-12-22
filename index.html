@@ -277,7 +277,7 @@ header>*{pointer-events:auto}
 </aside>
 
 <div id="hint"><span aria-hidden="true">⚡</span> Click the <b>LINUX MASTERY</b> box &nbsp;·&nbsp; <span aria-hidden="true">🖱️</span> drag to pan &nbsp;·&nbsp; <span id="zoomHint">scroll to zoom</span></div>
-<div id="counter"><b id="visCount">0</b> boxes shown</div>
+<div id="counter"><b id="visCount">0</b> <span id="visNoun">boxes</span> shown</div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -513,6 +513,9 @@ function render(animateLinks){
   const hint=document.getElementById('hint');
   if(hint)hint.style.display=tree.expanded?'none':'';
   document.getElementById('visCount').textContent=order.length;
+  // Boot shows only the root: "1 boxes shown" is wrong grammar.
+  const visNoun=document.getElementById('visNoun');
+  if(visNoun)visNoun.textContent=order.length===1?'box':'boxes';
 }
 
 /* ---------------- cinematic ignite: lines roam the screen, then become phases ---------------- */
