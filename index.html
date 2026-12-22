@@ -868,7 +868,18 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape')closePanel();
 });
 
+/* Keep the URL pointing at the box whose details are open, so copying
+   the address bar shares this module/subtopic instead of the bare map.
+   replaceState (not location.hash) so no hashchange re-opens it and no
+   history entry piles up per box viewed. */
+function syncHash(id){
+  try{
+    const h='#'+encodeURIComponent(id);
+    if(location.hash!==h)history.replaceState(null,'',h);
+  }catch(e){/* e.g. some file:// contexts refuse replaceState */}
+}
 function openSubPanel(n){
+  syncHash(n.id);
   // Use the full module name (e.g. "M7 · Networking"): the old
   // split('·')[0] kept only the "M7" prefix, dropping the module title
   // from the panel kicker.
@@ -880,6 +891,7 @@ function openSubPanel(n){
       : '<div class="plain">No key points listed for this subtopic yet.</div>');
 }
 function openModulePanel(n){
+  syncHash(n.id);
   const d=n.data||{};
   const html=(d.summary?'<div class="plain">'+esc(d.summary)+'</div>':'')
     +(arr(d.commands).length?'<div class="psec">Essential commands</div><div class="cmds">'+arr(d.commands).map(c=>'<code>'+esc(c)+'</code>').join('')+'</div>':'')
