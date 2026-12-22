@@ -1050,9 +1050,18 @@ function openFromHash(){
   // while the fetch is still in flight) must not toast a false "No box":
   // the boot call below runs this again once the data is in.
   if(!tree)return;
-  const id=(location.hash||'').replace(/^#/,'').toLowerCase();
+  let id=(location.hash||'').replace(/^#/,'');
+  // A shared link may carry the id %-encoded (an id with a space or
+  // quote); a malformed escape falls back to the raw text.
+  try{id=decodeURIComponent(id);}catch(e){}
   if(!id)return;
-  const n=idMap.get(id);
+  let n=idMap.get(id);
+  if(!n){
+    // Ids keep the case written in the JSON, but links are typed in
+    // any case: #m7 must still find a module whose id is "M7".
+    const lower=id.toLowerCase();
+    for(const entry of idMap)if(entry[0].toLowerCase()===lower){n=entry[1];break;}
+  }
   // A mistyped or stale deep link used to do nothing at all: say so and
   // point at a valid id instead of leaving the user staring at the root.
   // The valid range comes from the loaded data, not a hardcoded
