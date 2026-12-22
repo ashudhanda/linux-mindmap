@@ -320,6 +320,11 @@ function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t
    generated ones so every usable entry still renders. */
 function arr(v){return Array.isArray(v)?v:[];}
 function obj(v){return v&&typeof v==='object'?v:null;}
+/* Text fields written as a number/object in the JSON must not render
+   "[object Object]" (or crash search's toLowerCase): strings pass
+   through trimmed, numbers stringify, anything else reads as empty. */
+function str(v){return typeof v==='string'?v.trim():(typeof v==='number'&&isFinite(v)?String(v):'');}
+function strList(v){return arr(v).map(str).filter(Boolean);}
 function build(data){
   idMap.clear();
   /* Node ids key the idMap, the deep links and the render diff: a
@@ -338,23 +343,23 @@ function build(data){
   idMap.set('root',root);
   arr(data&&data.phases).forEach((pRaw,pi)=>{
     const p=obj(pRaw);if(!p)return;
-    const pn={id:uniqId('p'+pi),type:'phase',name:'Phase '+(pi+1)+' · '+(p.name||'Untitled phase'),sub:p.tagline||'',expanded:true,parent:root,children:[]};
+    const pn={id:uniqId('p'+pi),type:'phase',name:'Phase '+(pi+1)+' · '+(str(p.name)||'Untitled phase'),sub:str(p.tagline),expanded:true,parent:root,children:[]};
     idMap.set(pn.id,pn);
     arr(p.modules).forEach((mRaw,mi)=>{
       const m=obj(mRaw);if(!m)return;
       const mid=uniqId(m.id!=null&&String(m.id).trim()?String(m.id).trim():'auto-'+pi+'-'+mi);
-      const mn={id:mid,type:'module',name:mid.toUpperCase()+' · '+(m.name||'Untitled module'),sub:m.summary||'',
+      const mn={id:mid,type:'module',name:mid.toUpperCase()+' · '+(str(m.name)||'Untitled module'),sub:str(m.summary),
         expanded:false,parent:pn,children:[],data:m};
       idMap.set(mn.id,mn);
       arr(m.topics).forEach((tRaw,ti)=>{
         const t=obj(tRaw);if(!t)return;
-        const tn={id:uniqId(mid+'t'+ti),type:'topic',name:t.name||'Untitled topic',sub:arr(t.subtopics).length+' subtopics',
+        const tn={id:uniqId(mid+'t'+ti),type:'topic',name:str(t.name)||'Untitled topic',sub:arr(t.subtopics).filter(s=>obj(s)).length+' subtopics',
           expanded:false,parent:mn,children:[]};
         idMap.set(tn.id,tn);
         arr(t.subtopics).forEach((sRaw,si)=>{
           const s=obj(sRaw);if(!s)return;
-          const sn={id:uniqId(mid+'t'+ti+'s'+si),type:'sub',name:s.name||'Untitled subtopic',sub:arr(s.points).length+' key points',
-            expanded:false,parent:tn,children:[],points:arr(s.points)};
+          const sn={id:uniqId(mid+'t'+ti+'s'+si),type:'sub',name:str(s.name)||'Untitled subtopic',sub:strList(s.points).length+' key points',
+            expanded:false,parent:tn,children:[],points:strList(s.points)};
           idMap.set(sn.id,sn); tn.children.push(sn);
         });
         mn.children.push(tn);
@@ -900,11 +905,13 @@ function openSubPanel(n){
 function openModulePanel(n){
   syncHash(n.id);
   const d=n.data||{};
-  const html=(d.summary?'<div class="plain">'+esc(d.summary)+'</div>':'')
-    +(arr(d.commands).length?'<div class="psec">Essential commands</div><div class="cmds">'+arr(d.commands).map(c=>'<code>'+esc(c)+'</code>').join('')+'</div>':'')
-    +(d.lab?'<div class="psec">Hands-on lab</div><div class="plain">'+esc(d.lab)+'</div>':'')
-    +(d.lab_expected?'<div class="psec">Expected outcome</div><div class="plain">'+esc(d.lab_expected)+'</div>':'')
-    +(d.interview_q?'<div class="psec">Top interview question</div><div class="qa"><b>Q. '+esc(d.interview_q)+'</b><br><br>'+fmt(d.interview_a||'')+'</div>':'');
+  const summary=str(d.summary),lab=str(d.lab),labExpected=str(d.lab_expected),
+    interviewQ=str(d.interview_q),commands=strList(d.commands);
+  const html=(summary?'<div class="plain">'+esc(summary)+'</div>':'')
+    +(commands.length?'<div class="psec">Essential commands</div><div class="cmds">'+commands.map(c=>'<code>'+esc(c)+'</code>').join('')+'</div>':'')
+    +(lab?'<div class="psec">Hands-on lab</div><div class="plain">'+esc(lab)+'</div>':'')
+    +(labExpected?'<div class="psec">Expected outcome</div><div class="plain">'+esc(labExpected)+'</div>':'')
+    +(interviewQ?'<div class="psec">Top interview question</div><div class="qa"><b>Q. '+esc(interviewQ)+'</b><br><br>'+fmt(str(d.interview_a))+'</div>':'');
   // A module with no details at all used to open a blank panel: say so.
   openPanel('Module · interview proof',n.name,
     html||'<div class="plain">No extra details for this module yet.</div>');
@@ -931,10 +938,10 @@ document.addEventListener('keydown',e=>{
    used to be rebuilt on every Enter press. */
 function matches(n,q){
   const d=n.data||{};
-  const fields=[n.name,n.sub||'',d.summary||'',d.lab||'',d.lab_expected||'',
-    d.interview_q||'',d.interview_a||'',
-    ...arr(d.commands).map(String),...arr(n.points).map(String)]
-    .map(f=>f.toLowerCase());
+  const fields=[n.name,n.sub||'',d.summary,d.lab,d.lab_expected,
+    d.interview_q,d.interview_a,
+    ...strList(d.commands),...strList(n.points)]
+    .map(f=>str(f).toLowerCase());
   // Multi-word queries ("permissions chmod", "scripting loops") rarely
   // appear as one exact phrase in a single field: every word must match
   // somewhere on the box instead. Punctuation around a word ("chmod,",
