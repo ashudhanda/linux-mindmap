@@ -615,7 +615,12 @@ function fitView(){
   const k=Math.max(.12,Math.min(fitW/bw,r.height/bh,1.05));
   view.k=k;
   view.x=fitW/2-((x0+x1)/2)*k;
-  view.y=96-y0*k;
+  // Keep the 96px header clearance only when the fitted tree still
+  // leaves room below it: on a short window the fixed offset pushed
+  // the bottom boxes off-screen even though k had fitted the height.
+  const contentH=(y1-y0)*k;
+  const top=contentH+96+24<=r.height?96:Math.max(0,(r.height-contentH)/2);
+  view.y=top-y0*k;
   userMoved=false;applyView();
 }
 function zoomBy(f,cx,cy){
