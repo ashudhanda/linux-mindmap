@@ -504,7 +504,14 @@ function render(animateLinks){
     }else setT(g,n.x,n.y);
   });
   if(focusedId){
-    const refocused=nodeEl(focusedId);
+    let refocused=nodeEl(focusedId);
+    if(!refocused){
+      // The focused box was collapsed away with an ancestor: focus
+      // the nearest ancestor still on screen instead of dropping
+      // keyboard focus to <body>, where Tab restarts from the header.
+      let anc=idMap.get(focusedId);
+      while(anc&&!refocused){anc=anc.parent;if(anc)refocused=nodeEl(anc.id);}
+    }
     if(refocused)refocused.focus({preventScroll:true});
   }
   // "Click the LINUX MASTERY box" is stale once the root is expanded, and
