@@ -4,6 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#000000">
+<script>
+/* Apply the saved theme before first paint: the main script sits at
+   the end of <body>, so a saved light theme used to flash the dark
+   page (and black browser chrome) on every load. The main script
+   still syncs the toggle button and re-saves the value. */
+try{
+  if(localStorage.getItem('lm-theme')==='light'){
+    document.documentElement.dataset.theme='light';
+    var themeMeta=document.querySelector('meta[name="theme-color"]');
+    if(themeMeta)themeMeta.setAttribute('content','#fafafa');
+  }
+}catch(e){}
+</script>
 <meta name="color-scheme" content="dark light">
 <title>Linux Mastery — Flowchart</title>
 <meta name="description" content="Linux syllabus as a true animated flowchart: Linux → phases → modules → topics.">
