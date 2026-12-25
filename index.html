@@ -949,12 +949,21 @@ document.addEventListener('keydown',e=>{
    and the module panel content: lab, expected outcome, interview Q&A.
    Kept at module scope instead of inside the keydown handler, where it
    used to be rebuilt on every Enter press. */
+/* Spelling variants of the same term must match: "owners" and the
+   curly-apostrophe "owner’s" both mean the syllabus's "owner's", and
+   "command line" / "authorized-keys" mean "command-line" /
+   "authorized_keys". Apostrophes drop out and -, _ and dashes become
+   spaces on both sides before comparing. */
+function normSearch(s){
+  return str(s).toLowerCase().replace(/[’‘]/g,"'").replace(/'/g,'')
+    .replace(/[-_–—]+/g,' ');
+}
 function matches(n,q){
   const d=n.data||{};
   const fields=[n.name,n.sub||'',d.summary,d.lab,d.lab_expected,
     d.interview_q,d.interview_a,
     ...strList(d.commands),...strList(n.points)]
-    .map(f=>str(f).toLowerCase());
+    .map(normSearch);
   // Multi-word queries ("permissions chmod", "scripting loops") rarely
   // appear as one exact phrase in a single field: every word must match
   // somewhere on the box instead. Punctuation around a word ("chmod,",
@@ -962,7 +971,7 @@ function matches(n,q){
   // the ends (internal characters like the dot in "6.34" stay). A query
   // of pure punctuation has no words left and matches nothing —
   // [].every(...) would otherwise match every box.
-  const words=q.split(/\s+/)
+  const words=normSearch(q).split(/\s+/)
     .map(w=>w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,''))
     .filter(Boolean);
   return words.length>0
