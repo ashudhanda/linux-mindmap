@@ -10,7 +10,11 @@
    page (and black browser chrome) on every load. The main script
    still syncs the toggle button and re-saves the value. */
 try{
-  if(localStorage.getItem('lm-theme')==='light'){
+  var saved=localStorage.getItem('lm-theme');
+  // No saved choice yet: follow the system colour scheme instead of
+  // forcing dark on a light-mode device.
+  if(saved==='light'||(saved!=='dark'&&window.matchMedia&&
+      window.matchMedia('(prefers-color-scheme: light)').matches)){
     document.documentElement.dataset.theme='light';
     var themeMeta=document.querySelector('meta[name="theme-color"]');
     if(themeMeta)themeMeta.setAttribute('content','#fafafa');
@@ -1067,7 +1071,19 @@ document.getElementById('search').addEventListener('input',e=>{
 
 /* ---------------- theme toggle ---------------- */
 const themeBtn=document.getElementById('themeBtn');
-function setTheme(t){
+function systemTheme(){
+  return window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches
+    ?'light':'dark';
+}
+/* The theme to show when nothing valid is saved: the system scheme.
+   Loading used to persist 'dark' immediately, so a first visit locked
+   the page to dark forever and the system setting never applied. */
+function preferredTheme(){
+  let saved=null;
+  try{saved=localStorage.getItem('lm-theme');}catch(e){}
+  return saved==='light'||saved==='dark'?saved:systemTheme();
+}
+function setTheme(t,persist){
   // A stored value that is neither theme (an older build, a hand-edited
   // localStorage) would leave data-theme unmatched by either theme's CSS
   // while the button claimed the opposite state: normalise to dark.
@@ -1087,15 +1103,13 @@ function setTheme(t){
   // step with the theme instead of staying black on a light page.
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.setAttribute('content',t==='light'?'#fafafa':'#000000');
-  try{localStorage.setItem('lm-theme',t);}catch(e){}
+  if(persist){try{localStorage.setItem('lm-theme',t);}catch(e){}}
 }
 themeBtn.addEventListener('click',()=>{
-  setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');
+  setTheme(document.documentElement.dataset.theme==='light'?'dark':'light',true);
   toast(document.documentElement.dataset.theme==='light'?'Light theme ☀':'Dark theme 🌙');
 });
-let savedTheme='dark';
-try{savedTheme=localStorage.getItem('lm-theme')||'dark';}catch(e){}
-setTheme(savedTheme);
+setTheme(preferredTheme());
 
 /* Touch screens pinch instead of scrolling to zoom, and the hint is the
    one place that tells the user how to zoom — say so on coarse pointers.
