@@ -1118,6 +1118,18 @@ window.addEventListener('storage',e=>{
   setTheme(e.newValue==='light'||e.newValue==='dark'?e.newValue:systemTheme());
 });
 
+/* Back/forward cache restore: the page comes back exactly as it was
+   left, so a theme changed in another tab meanwhile (its storage
+   event never reached this frozen page) and any pointer state from a
+   drag interrupted by navigation would both be stale — the next mouse
+   move could pan with no button held. Resync and reset on restore. */
+window.addEventListener('pageshow',e=>{
+  if(!e.persisted)return;
+  setTheme(preferredTheme());
+  pointers.clear();pinch=null;panning=false;dragging=false;pid=null;
+  stage.classList.remove('panning');
+});
+
 /* Touch screens pinch instead of scrolling to zoom, and the hint is the
    one place that tells the user how to zoom — say so on coarse pointers.
    (The hint is hidden below 640px, so this is for tablets and other
