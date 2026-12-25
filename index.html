@@ -315,7 +315,7 @@ const VGAP=168, LEAF=228;
 const SIZE={root:[220,62],phase:[240,58],module:[222,54],topic:[205,48],sub:[198,44]};
 const LABEL_MAX={root:20,phase:26,module:26,topic:27,sub:28};
 
-let tree=null, idMap=new Map(), view={x:0,y:0,k:1}, userMoved=false;
+let tree=null, idMap=new Map(), view={x:0,y:0,k:1}, userMoved=false, loadFailed=false;
 
 function trunc(s,n){
   s=String(s==null?'':s);
@@ -336,11 +336,15 @@ function toast(msg){
   // readers stayed silent the second time. Clear first, then set the
   // message on the next frame; the sequence guard keeps a rapid
   // second toast from being overwritten by the first one's frame.
-  t.textContent='';
-  requestAnimationFrame(()=>{
-    if(seq!==toastSeq)return;
+  if(t.textContent===msg){
+    t.textContent='';
+    requestAnimationFrame(()=>{
+      if(seq!==toastSeq)return;
+      t.textContent=msg;t.classList.add('show');
+    });
+  }else{
     t.textContent=msg;t.classList.add('show');
-  });
+  }
   clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);
 }
 
@@ -816,7 +820,10 @@ stage.addEventListener('wheel',e=>{
 },{passive:false});
 document.getElementById('zoomIn').addEventListener('click',()=>zoomBy(1.25));
 document.getElementById('zoomOut').addEventListener('click',()=>zoomBy(.8));
-document.getElementById('fitBtn').addEventListener('click',fitView);
+document.getElementById('fitBtn').addEventListener('click',()=>{
+  if(loadFailed){toast('Could not load the syllabus — reload to retry');return;}
+  fitView();
+});
 window.addEventListener('resize',()=>{if(!userMoved)fitView();});
 
 /* ---------------- clicks ---------------- */
@@ -1038,7 +1045,7 @@ document.getElementById('search').addEventListener('keydown',e=>{
   if(!q)return;
   // Enter can be pressed before the syllabus fetch lands: there is
   // nothing to search yet (walking the tree would throw on null).
-  if(!tree){toast('Still loading the syllabus…');return;}
+  if(!tree){toast(loadFailed?'Could not load the syllabus — reload to retry':'Still loading the syllabus…');return;}
   // Collect every match in breadth-first order (shallowest first), so the
   // first Enter still lands where it always did.
   const all=[];
@@ -1210,8 +1217,12 @@ function openFromHash(){
 window.addEventListener('hashchange', openFromHash);
 
 /* ---------------- boot ---------------- */
-fetch('data/syllabus.json')
-  .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
+/* A hung request used to leave "Still loading…" up forever: abort
+   after 15s so the failure path below (and its retry hint) runs. */
+const bootAbort=typeof AbortController!=='undefined'?new AbortController():null;
+const bootTimer=bootAbort?setTimeout(()=>bootAbort.abort(),15000):null;
+fetch('data/syllabus.json',bootAbort?{signal:bootAbort.signal}:undefined)
+  .then(r=>{if(bootTimer)clearTimeout(bootTimer);if(!r.ok)throw new Error(r.status);return r.json();})
   .then(data=>{
     tree=build(data);
     render(true);
@@ -1227,10 +1238,17 @@ fetch('data/syllabus.json')
     },60));
   })
   .catch(err=>{
+    if(bootTimer)clearTimeout(bootTimer);
+    loadFailed=true;
     document.getElementById('visCount').textContent='!';
     // No boxes exist to click when the data never loaded: the hint
     // ("Click the LINUX MASTERY box") would point at an empty stage.
-    document.getElementById('hint').style.display='none';
+    // Turn it into the retry affordance instead of hiding it, so the
+    // failure is recoverable without knowing to reload manually.
+    const hint=document.getElementById('hint');
+    hint.textContent='Could not load the syllabus — click to retry';
+    hint.style.display='';hint.style.cursor='pointer';
+    hint.onclick=()=>location.reload();
     toast('Could not load data/syllabus.json');
     console.error(err);
   });
