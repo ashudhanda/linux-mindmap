@@ -1110,6 +1110,13 @@ themeBtn.addEventListener('click',()=>{
   toast(document.documentElement.dataset.theme==='light'?'Light theme ☀':'Dark theme 🌙');
 });
 setTheme(preferredTheme());
+/* Keep open tabs in step: toggling the theme in one tab used to leave
+   every other tab on the old theme until reload. The storage event
+   fires only in the other tabs, and applying it must not write back. */
+window.addEventListener('storage',e=>{
+  if(e.key!=='lm-theme'&&e.key!==null)return;
+  setTheme(e.newValue==='light'||e.newValue==='dark'?e.newValue:systemTheme());
+});
 
 /* Touch screens pinch instead of scrolling to zoom, and the hint is the
    one place that tells the user how to zoom — say so on coarse pointers.
