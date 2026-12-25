@@ -855,7 +855,7 @@ gNodes.addEventListener('keydown',e=>{
    users are left tabbing from wherever focus happened to be. The panel is
    not modal (the map behind it stays interactive), so it carries no
    aria-modal. */
-let lastFocus=null;
+let lastFocus=null, panelId=null;
 function openPanel(kicker,title,html){
   // Only remember the opener when the panel is closed: re-opening it
   // while it is already open (another module, a search hit) would
@@ -871,7 +871,21 @@ function openPanel(kicker,title,html){
   document.getElementById('panelClose').focus();
 }
 function closePanel(){
+  const wasOpen=panel.classList.contains('open');
   panel.classList.remove('open');
+  // The hash named the box whose details were open: leaving it behind
+  // meant copying the URL re-opened a panel the user just closed, and
+  // clicking that same link again did nothing (no hashchange). Only
+  // clear it while it still names this panel's box — a hash the user
+  // has since changed to another target is theirs to keep.
+  if(wasOpen&&panelId){
+    let cur=(location.hash||'').replace(/^#/,'');
+    try{cur=decodeURIComponent(cur);}catch(e){}
+    if(cur===panelId){
+      try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+    }
+  }
+  panelId=null;
   let el=lastFocus;
   // A re-render while the panel was open replaces the node element, so a
   // stored-but-detached element is re-resolved by its id before refocusing.
@@ -898,6 +912,7 @@ document.addEventListener('keydown',e=>{
    replaceState (not location.hash) so no hashchange re-opens it and no
    history entry piles up per box viewed. */
 function syncHash(id){
+  panelId=id;
   try{
     const h='#'+encodeURIComponent(id);
     if(location.hash!==h)history.replaceState(null,'',h);
@@ -1125,6 +1140,10 @@ function openFromHash(){
   // A phase/topic target is itself expandable: open it too, so #p2 / #m7t0
   // shows the target's children instead of just centring on a closed box.
   if(n.children.length)n.expanded=true;
+  // A phase/topic target opens no panel: one left open from a previous
+  // module would keep showing that module under the new hash. Close it
+  // before centring, so the target uses the full width again.
+  if(n.type!=='module'&&n.type!=='sub')closePanel();
   render(false);
   centerOn(n,n.type==='module'||n.type==='sub');
   const el=nodeEl(n.id);
