@@ -327,7 +327,22 @@ function trunc(s,n){
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fmt(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');}
-function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);}
+let toastSeq=0;
+function toast(msg){
+  const t=document.getElementById('toast');
+  const seq=++toastSeq;
+  // The toast is a live region: setting the same text twice in a row
+  // (two identical "No match" searches) is no DOM change, so screen
+  // readers stayed silent the second time. Clear first, then set the
+  // message on the next frame; the sequence guard keeps a rapid
+  // second toast from being overwritten by the first one's frame.
+  t.textContent='';
+  requestAnimationFrame(()=>{
+    if(seq!==toastSeq)return;
+    t.textContent=msg;t.classList.add('show');
+  });
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);
+}
 
 /* ---------------- data → tree ---------------- */
 /* The JSON is hand-edited content: one malformed entry (a null in a
