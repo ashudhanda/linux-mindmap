@@ -1154,6 +1154,16 @@ window.addEventListener('storage',e=>{
   if(e.key!=='lm-theme'&&e.key!==null)return;
   setTheme(e.newValue==='light'||e.newValue==='dark'?e.newValue:systemTheme());
 });
+/* With no saved choice the page follows the system scheme — including
+   when the OS switches it while the page is open (scheduled dark mode
+   at sunset). preferredTheme() already prefers a saved choice, so
+   re-applying it is a no-op for anyone who picked a theme. */
+if(window.matchMedia){
+  const schemeMq=window.matchMedia('(prefers-color-scheme: light)');
+  const onSchemeChange=()=>setTheme(preferredTheme());
+  if(schemeMq.addEventListener)schemeMq.addEventListener('change',onSchemeChange);
+  else if(schemeMq.addListener)schemeMq.addListener(onSchemeChange);
+}
 
 /* Back/forward cache restore: the page comes back exactly as it was
    left, so a theme changed in another tab meanwhile (its storage
