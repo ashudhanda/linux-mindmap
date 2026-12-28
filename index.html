@@ -412,7 +412,15 @@ function layout(){
   const leaves=[];
   (function walk(n,d){n.depth=d;n.kids=n.expanded?n.children:[];
     if(!n.kids.length)leaves.push(n);else n.kids.forEach(k=>walk(k,d+1));})(tree,0);
-  leaves.forEach((l,i)=>{l.x=i*LEAF;});
+  // A leaf's slot is at least LEAF wide, but a collapsed phase box is
+  // 240px wide — wider than the 228px slot — so collapsed phases used
+  // to overlap their neighbours. Widen the slot for boxes that need
+  // it; every other leaf keeps the usual spacing.
+  let lx=0;
+  leaves.forEach(l=>{
+    const w=Math.max(LEAF,SIZE[l.type][0]+6);
+    l.x=lx+w/2;lx+=w;
+  });
   (function cx(n){
     if(n.kids.length){n.kids.forEach(cx);n.x=(n.kids[0].x+n.kids[n.kids.length-1].x)/2;}
     n.y=n.depth*VGAP;
