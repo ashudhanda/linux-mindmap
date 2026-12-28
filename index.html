@@ -1072,6 +1072,11 @@ document.getElementById('search').addEventListener('keydown',e=>{
   const found=all[matchIdx];
   let p=found.parent;
   while(p){p.expanded=true;p=p.parent;}
+  // A phase/topic match opens no panel: one left open from a previous
+  // module would keep showing that module next to the new match (deep
+  // links already close it for the same reason). Close before
+  // centring, so the match uses the full width again.
+  if(found.type!=='module'&&found.type!=='sub')closePanel();
   render(false);
   // A module match is about to open its details panel, so centre it in
   // the area left of the panel — a sub match already did this, a module
