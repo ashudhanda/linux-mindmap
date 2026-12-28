@@ -606,6 +606,11 @@ function playCinematic(n){
   });
   const t0=performance.now();
   (function frame(now){
+    // A search or deep link during the animation expands the root
+    // itself and centres on its target: finishing the cinematic here
+    // would re-render and yank the view back to the phases. The map
+    // is already where the user asked to go — just clear the tracers.
+    if(n.expanded){gFx.innerHTML='';cinematic=false;return;}
     let done=0;
     tracers.forEach(tr=>{
       let p=(now-t0-tr.delay)/tr.dur;if(p<0)p=0;
