@@ -835,6 +835,9 @@ document.getElementById('zoomIn').addEventListener('click',()=>zoomBy(1.25));
 document.getElementById('zoomOut').addEventListener('click',()=>zoomBy(.8));
 document.getElementById('fitBtn').addEventListener('click',()=>{
   if(loadFailed){toast('Could not load the syllabus — reload to retry');return;}
+  // Same feedback search gives: a silent no-op while the fetch is in
+  // flight reads as a broken button.
+  if(!tree){toast('Still loading the syllabus…');return;}
   fitView();
 });
 window.addEventListener('resize',()=>{if(!userMoved)fitView();});
