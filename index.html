@@ -1009,12 +1009,14 @@ function matches(n,q){
   // appear as one exact phrase in a single field: every word must match
   // somewhere on the box instead. Punctuation around a word ("chmod,",
   // "(permissions)") is not part of the word, so it is stripped from
-  // the ends (internal characters like the dot in "6.34" stay). A query
-  // of pure punctuation has no words left and matches nothing —
+  // the ends (internal characters like the dot in "6.34" stay) — but a
+  // leading + is part of the word: "+x" is a chmod flag, and stripping
+  // it searched for plain "x", matching every box with that letter.
+  // A query of pure punctuation has no words left and matches nothing —
   // [].every(...) would otherwise match every box.
   const words=normSearch(q).split(/\s+/)
-    .map(w=>w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,''))
-    .filter(Boolean);
+    .map(w=>w.replace(/^[^\p{L}\p{N}+]+|[^\p{L}\p{N}+]+$/gu,''))
+    .filter(w=>/[\p{L}\p{N}]/u.test(w));
   return words.length>0
     && words.every(word=>fields.some(f=>f.includes(word)));
 }
