@@ -1255,14 +1255,18 @@ fetch('data/syllabus.json',bootAbort?{signal:bootAbort.signal}:undefined)
   .catch(err=>{
     if(bootTimer)clearTimeout(bootTimer);
     loadFailed=true;
-    document.getElementById('visCount').textContent='!';
+    // No boxes were rendered: hide the counter instead of leaving it
+    // reading "! boxes shown".
+    document.getElementById('counter').style.display='none';
     // No boxes exist to click when the data never loaded: the hint
     // ("Click the LINUX MASTERY box") would point at an empty stage.
     // Turn it into the retry affordance instead of hiding it, so the
     // failure is recoverable without knowing to reload manually.
+    // display:block, not '': the narrow-screen stylesheet hides the
+    // hint, which would hide the only retry on phones.
     const hint=document.getElementById('hint');
     hint.textContent='Could not load the syllabus — click to retry';
-    hint.style.display='';hint.style.cursor='pointer';
+    hint.style.display='block';hint.style.cursor='pointer';
     hint.onclick=()=>location.reload();
     toast('Could not load data/syllabus.json');
     console.error(err);
