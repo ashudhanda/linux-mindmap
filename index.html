@@ -1002,12 +1002,20 @@ function openModulePanel(n){
   syncHash(n.id);
   const d=n.data||{};
   const summary=str(d.summary),lab=str(d.lab),labExpected=str(d.lab_expected),
-    interviewQ=str(d.interview_q),commands=strList(d.commands);
-  const html=(summary?'<div class="plain">'+esc(summary)+'</div>':'')
+    interviewQ=str(d.interview_q),interviewA=str(d.interview_a),commands=strList(d.commands);
+  /* fmt (not esc) throughout, like the key points: a `command` written
+     in backticks in the summary or lab rendered as literal backticks
+     while the same writing in a key point became a code span. The
+     interview section shows whichever half exists — an answer whose
+     question was dropped in an edit used to vanish with it, and a
+     question with no answer yet trailed a blank gap. */
+  const html=(summary?'<div class="plain">'+fmt(summary)+'</div>':'')
     +(commands.length?'<div class="psec">Essential commands</div><div class="cmds">'+commands.map(c=>'<code>'+esc(c)+'</code>').join('')+'</div>':'')
-    +(lab?'<div class="psec">Hands-on lab</div><div class="plain">'+esc(lab)+'</div>':'')
-    +(labExpected?'<div class="psec">Expected outcome</div><div class="plain">'+esc(labExpected)+'</div>':'')
-    +(interviewQ?'<div class="psec">Top interview question</div><div class="qa"><b>Q. '+esc(interviewQ)+'</b><br><br>'+fmt(str(d.interview_a))+'</div>':'');
+    +(lab?'<div class="psec">Hands-on lab</div><div class="plain">'+fmt(lab)+'</div>':'')
+    +(labExpected?'<div class="psec">Expected outcome</div><div class="plain">'+fmt(labExpected)+'</div>':'')
+    +((interviewQ||interviewA)?'<div class="psec">Top interview question</div><div class="qa">'
+      +(interviewQ?'<b>Q. '+fmt(interviewQ)+'</b>'+(interviewA?'<br><br>':''):'')
+      +fmt(interviewA)+'</div>':'');
   // A module with no details at all used to open a blank panel: say so.
   openPanel('Module · interview proof',n.name,
     html||'<div class="plain">No extra details for this module yet.</div>');
