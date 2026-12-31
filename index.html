@@ -424,15 +424,26 @@ function build(data){
 /* ---------------- layout: tidy top-down tree ---------------- */
 function layout(){
   const leaves=[];
-  (function walk(n,d){n.depth=d;n.kids=n.expanded?n.children:[];
-    if(!n.kids.length)leaves.push(n);else n.kids.forEach(k=>walk(k,d+1));})(tree,0);
+  /* minSlot: the narrowest slot this subtree may occupy. A parent is
+     centred over its children, so a chain of single-child parents
+     (a phase with one module) sits directly over the one leaf below
+     it — if that phase box is wider than the leaf's slot, it overlaps
+     the neighbouring subtree even though the leaf itself fits. The
+     requirement propagates down single-child chains only: once a
+     node branches, its span is wide enough on its own. */
+  (function walk(n,d,minSlot){n.depth=d;n.kids=n.expanded?n.children:[];
+    if(!n.kids.length)leaves.push({n,minSlot});
+    else{
+      const childMin=n.kids.length===1?Math.max(minSlot,SIZE[n.type][0]+6):0;
+      n.kids.forEach(k=>walk(k,d+1,childMin));
+    }})(tree,0,0);
   // A leaf's slot is at least LEAF wide, but a collapsed phase box is
   // 240px wide — wider than the 228px slot — so collapsed phases used
   // to overlap their neighbours. Widen the slot for boxes that need
   // it; every other leaf keeps the usual spacing.
   let lx=0;
-  leaves.forEach(l=>{
-    const w=Math.max(LEAF,SIZE[l.type][0]+6);
+  leaves.forEach(({n:l,minSlot})=>{
+    const w=Math.max(LEAF,SIZE[l.type][0]+6,minSlot);
     l.x=lx+w/2;lx+=w;
   });
   (function cx(n){
