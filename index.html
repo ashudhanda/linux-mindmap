@@ -589,9 +589,16 @@ function render(animateLinks){
 }
 
 /* ---------------- cinematic ignite: lines roam the screen, then become phases ---------------- */
-let cinematic=false;
+let cinematic=false, cinematicSkip=false, fxTimer=null;
 function playCinematic(n){
-  if(cinematic)return;cinematic=true;
+  // A second click on the root while the tracers roam means "skip":
+  // flag it and the next animation frame finishes at once, instead
+  // of the click doing nothing for the whole animation.
+  if(cinematic){cinematicSkip=true;return;}
+  cinematic=true;cinematicSkip=false;
+  // A leftover cleanup timer from the previous run must not clear
+  // this run's tracers partway through.
+  clearTimeout(fxTimer);
   // Motion-sensitive users asked for less: skip the roaming tracers and
   // expand the root at once instead of playing the animation.
   if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -624,7 +631,8 @@ function playCinematic(n){
     // itself and centres on its target: finishing the cinematic here
     // would re-render and yank the view back to the phases. The map
     // is already where the user asked to go — just clear the tracers.
-    if(n.expanded){gFx.innerHTML='';cinematic=false;return;}
+    if(n.expanded){gFx.innerHTML='';cinematic=false;cinematicSkip=false;return;}
+    if(cinematicSkip){gFx.innerHTML='';finishCinematic(n,targets);return;}
     let done=0;
     tracers.forEach(tr=>{
       let p=(now-t0-tr.delay)/tr.dur;if(p<0)p=0;
@@ -641,6 +649,10 @@ function playCinematic(n){
   })(t0);
 }
 function finishCinematic(n,targets){
+  // The animation is over now, not when the flash rings fade: keeping
+  // cinematic set for the cleanup delay meant collapsing the root and
+  // clicking it again inside that window did nothing at all.
+  cinematic=false;cinematicSkip=false;
   targets.forEach((t,i)=>{
     setTimeout(()=>{
       const ring=document.createElementNS(NS,'circle');
@@ -653,7 +665,7 @@ function finishCinematic(n,targets){
   n.expanded=true;
   render(true);
   ensureKidsVisible(n);
-  setTimeout(()=>{gFx.innerHTML='';cinematic=false;},1400);
+  fxTimer=setTimeout(()=>{gFx.innerHTML='';},1400);
 }
 
 /* ---------------- view controls ---------------- */
