@@ -1027,6 +1027,16 @@ document.addEventListener('keydown',e=>{
    spaces on both sides before comparing. */
 function normSearch(s){
   return str(s).toLowerCase().replace(/[’‘]/g,"'").replace(/'/g,'')
+    /* Command flags keep their dashes, encoded as control characters
+       so the hyphen folding below cannot eat them: "-r" used to
+       normalise to plain "r" and match nearly every box, and "--sort"
+       to "sort". One placeholder for a short flag, two for a long
+       one, so "-r" also stays distinct from the "--reload" it is a
+       substring of. A dash inside a word ("command-line") is not at
+       a word boundary and still folds to a space. */
+    .replace(/(^|[\s(\["`:;=])((?:--?)[a-z][a-z0-9]*(?:-[a-z0-9]+)*)/g,
+      (m,pre,flag)=>pre+(flag.startsWith('--')
+        ?'\u0002\u0002'+flag.slice(2):'\u0001'+flag.slice(1)))
     .replace(/[-_–—]+/g,' ');
 }
 function matches(n,q){
@@ -1042,10 +1052,12 @@ function matches(n,q){
   // the ends (internal characters like the dot in "6.34" stay) — but a
   // leading + is part of the word: "+x" is a chmod flag, and stripping
   // it searched for plain "x", matching every box with that letter.
+  // The \u0001/\u0002 placeholders normSearch puts in front of command
+  // flags ("-r", "--sort") are part of the word for the same reason.
   // A query of pure punctuation has no words left and matches nothing —
   // [].every(...) would otherwise match every box.
   const words=normSearch(q).split(/\s+/)
-    .map(w=>w.replace(/^[^\p{L}\p{N}+]+|[^\p{L}\p{N}+]+$/gu,''))
+    .map(w=>w.replace(/^[^\p{L}\p{N}+\u0001\u0002]+|[^\p{L}\p{N}+]+$/gu,''))
     .filter(w=>/[\p{L}\p{N}]/u.test(w));
   return words.length>0
     && words.every(word=>fields.some(f=>f.includes(word)));
