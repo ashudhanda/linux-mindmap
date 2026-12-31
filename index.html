@@ -368,12 +368,14 @@ function build(data){
      the second module overwrite the first in the map, so its box
      could never be deep-linked or refocused. Later duplicates get a
      numeric suffix; topic/subtopic ids derive from the module id, so
-     they stay distinct too. */
+     they stay distinct too. Uniqueness is case-insensitive: deep
+     links match ids in any case, so "M7" and "m7" as separate ids
+     would leave one of them unreachable by link. */
   const usedIds=new Set(['root']);
   function uniqId(id){
-    if(!usedIds.has(id)){usedIds.add(id);return id;}
-    let i=2;while(usedIds.has(id+'-'+i))i++;
-    const u=id+'-'+i;usedIds.add(u);return u;
+    if(!usedIds.has(id.toLowerCase())){usedIds.add(id.toLowerCase());return id;}
+    let i=2;while(usedIds.has((id+'-'+i).toLowerCase()))i++;
+    const u=id+'-'+i;usedIds.add(u.toLowerCase());return u;
   }
   const root={id:'root',type:'root',name:'LINUX MASTERY',sub:'Click to ignite ⚡',expanded:false,children:[]};
   idMap.set('root',root);
