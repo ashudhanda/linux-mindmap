@@ -957,8 +957,17 @@ function closePanel(){
   let el=lastFocus;
   // A re-render while the panel was open replaces the node element, so a
   // stored-but-detached element is re-resolved by its id before refocusing.
+  // If that box itself was collapsed away meanwhile (the panel is not
+  // modal, so its ancestors can be clicked shut behind it), focus the
+  // nearest ancestor still on screen — the same fallback render()
+  // uses — instead of stranding focus on the hidden close button.
   if(el&&!document.contains(el)&&el.dataset&&el.dataset.id){
-    el=nodeEl(el.dataset.id);
+    const openerId=el.dataset.id;
+    el=nodeEl(openerId);
+    if(!el){
+      let anc=idMap.get(openerId);
+      while(anc&&!el){anc=anc.parent;if(anc)el=nodeEl(anc.id);}
+    }
   }
   // Never refocus something inside the panel itself (e.g. its close
   // button, if it was somehow recorded as the opener): it is hidden
