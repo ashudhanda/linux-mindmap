@@ -377,23 +377,35 @@ function build(data){
   }
   const root={id:'root',type:'root',name:'LINUX MASTERY',sub:'Click to ignite ⚡',expanded:false,children:[]};
   idMap.set('root',root);
-  arr(data&&data.phases).forEach((pRaw,pi)=>{
+  /* Number only the entries that survive: numbering by raw array
+     index meant one skipped malformed phase left the map showing
+     "Phase 1" then "Phase 3", with matching gaps in the generated
+     ids below it. */
+  let phaseCount=0;
+  arr(data&&data.phases).forEach(pRaw=>{
     const p=obj(pRaw);if(!p)return;
+    const pi=phaseCount++;
     const pn={id:uniqId('p'+pi),type:'phase',name:'Phase '+(pi+1)+' · '+(str(p.name)||'Untitled phase'),sub:str(p.tagline),expanded:true,parent:root,children:[]};
     idMap.set(pn.id,pn);
-    arr(p.modules).forEach((mRaw,mi)=>{
+    let moduleCount=0;
+    arr(p.modules).forEach(mRaw=>{
       const m=obj(mRaw);if(!m)return;
+      const mi=moduleCount++;
       const mid=uniqId(m.id!=null&&String(m.id).trim()?String(m.id).trim():'auto-'+pi+'-'+mi);
       const mn={id:mid,type:'module',name:mid.toUpperCase()+' · '+(str(m.name)||'Untitled module'),sub:str(m.summary),
         expanded:false,parent:pn,children:[],data:m};
       idMap.set(mn.id,mn);
-      arr(m.topics).forEach((tRaw,ti)=>{
+      let topicCount=0;
+      arr(m.topics).forEach(tRaw=>{
         const t=obj(tRaw);if(!t)return;
+        const ti=topicCount++;
         const tn={id:uniqId(mid+'t'+ti),type:'topic',name:str(t.name)||'Untitled topic',sub:arr(t.subtopics).filter(s=>obj(s)).length+' subtopics',
           expanded:false,parent:mn,children:[]};
         idMap.set(tn.id,tn);
-        arr(t.subtopics).forEach((sRaw,si)=>{
+        let subCount=0;
+        arr(t.subtopics).forEach(sRaw=>{
           const s=obj(sRaw);if(!s)return;
+          const si=subCount++;
           const sn={id:uniqId(mid+'t'+ti+'s'+si),type:'sub',name:str(s.name)||'Untitled subtopic',sub:strList(s.points).length+' key points',
             expanded:false,parent:tn,children:[],points:strList(s.points)};
           idMap.set(sn.id,sn); tn.children.push(sn);
